@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#ce3320">
+  <meta name="description" content="Explore four wood-fired pies from Ritmo Pizza Club. Pick your favourite and follow eight slices from the counter into the box.">
+  <meta property="og:title" content="Ritmo Pizza Club">
+  <meta property="og:description" content="Four house pizzas. Eight slices. One very good box.">
+  <meta property="og:image" content="https://djordje3002.github.io/RitmoPizza/assets/diavola.webp">
+  <title>Ritmo Pizza Club — Wood-fired pizza</title>
+  <link rel="icon" type="image/webp" href="assets/mascot.webp">
+  <link rel="preload" href="assets/Anton-Regular.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="preload" href="assets/Damion-Regular.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="preload" href="assets/diavola.webp" as="image">
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <a href="#menu" class="skip">Skip to menu</a>
+  <header id="header">
+    <a class="logo" href="#top" aria-label="Ritmo Pizza Club home"><span>Ritmo</span><b>Pizza<br>Club</b></a>
+    <nav aria-label="Main"><a href="#menu">Menu</a><a href="#box">The box</a><a href="#kitchen">Our kitchen</a></nav>
+    <button class="bagbtn" aria-haspopup="dialog"><i class="bag-icon"></i> Bag <span data-count>0</span></button>
+    <button class="mobilebtn" aria-expanded="false" aria-label="Open navigation"><i></i><i></i></button>
+  </header>
+  <main id="top">
+    <section id="voyage" aria-label="Choose a pizza and scroll to see it boxed">
+      <div id="stage">
+        <div class="backdrop"></div>
+        <div class="hero">
+          <h1 class="poster" aria-live="polite" aria-atomic="true">Diavola</h1>
+          <div class="details">
+            <div class="copy"><h2>Hot &amp; heavy</h2>
+            <p>Spicy salami, San Marzano tomato, fior di latte, fresh basil &amp; chilli oil.</p></div>
+            <button class="add cta">Add to bag <i class="plus"></i></button>
+          </div>
+          <div class="slider" role="group" aria-label="Featured pizza">
+            <div class="picker"><span id="number">01</span><span class="rail"><i></i></span><span>04</span></div>
+            <div class="controls">
+              <button id="prev" aria-label="Previous pizza"><i class="arrow"></i></button>
+              <button id="next" aria-label="Next pizza"><i class="arrow"></i></button>
+            </div>
+          </div>
+          <a href="#box" class="scroll-tip">Scroll to unbox <i class="arrow"></i></a>
+        </div>
+        <div class="floaters" aria-hidden="true">
+          <div class="float f1"><i class="leaf"></i></div><div class="float f2"><i class="pepper"></i></div>
+          <div class="float f3"><i class="leaf"></i></div><div class="float f4"><i class="salami"></i></div>
+        </div>
+        <div id="pack" aria-hidden="true"><img class="base" alt="" src="assets/box.webp" decoding="async"></div>
+        <div id="food" aria-label="Diavola pizza" role="img">
+          <div class="pie"><img class="whole" src="assets/diavola.webp" fetchpriority="high" alt=""><div class="slices"></div></div>
+        </div>
+        <div class="price-stamp"><div><b>€16</b><span>12 inch</span></div></div>
+        <div id="lid" aria-hidden="true">
+          <div class="fold">
+            <div class="inside"></div>
+            <div class="outside">
+              <div class="print"><span class="script">Ritmo</span><img src="assets/mascot.webp" alt=""><strong>Pizza Club</strong></div>
+            </div>
+          </div>
+        </div>
+        <div class="chapter cut">
+          <div class="script">Fresh out of the oven</div>
+          <h2>Eight <br>slices.</h2>
+          <p>A crisp edge, a soft centre and just enough char. Give each slice a fold before the first bite.</p>
+        </div>
+        <div class="chapter boxed" id="box">
+          <div class="script">From our oven to you</div>
+          <h2>Ready <br>to roll.</h2>
+          <a href="#menu" class="cta">See the menu <i class="arrow"></i></a>
+        </div>
+      </div>
+    </section>
+    <div class="belt" aria-hidden="true"><div></div></div>
+    <section id="menu" class="menu">
+      <div class="menu-title"><div><span class="script">Pick your pie</span><h2>The menu</h2></div>
+      <p>Every pizza is 12 inches, hand-stretched and baked to order.</p></div>
+      <div class="items"></div>
+    </section>
+    <section id="kitchen">
+      <div class="photo"><img src="assets/oven.webp" alt="A freshly blistered pizza beside an open wood fire" loading="lazy"></div>
+      <div class="story">
+        <div class="script">Our kitchen</div>
+        <h2>Slow dough.<br>Fast fire.</h2>
+        <div class="story-text"><p>Our dough spends two days rising. We stretch it by hand, keeping the air in the rim, then slide it onto hot stone. Ninety seconds later, the crust has its spots.</p>
+        <a href="#top" class="cta">Choose a pizza <i class="arrow"></i></a></div>
+      </div>
+    </section>
+    <footer>
+      <div class="foot"><a class="logo" href="#top" aria-label="Ritmo Pizza Club home"><span>Ritmo</span><b>Pizza<br>Club</b></a>
+      <span>Concept pizzeria · Demo orders only</span><a class="top" href="#top">Back to top <i class="arrow"></i></a></div>
+    </footer>
+  </main>
+  <dialog id="bag" aria-labelledby="bag-title">
+    <div class="drawer">
+      <div class="bag-header"><h2 id="bag-title">Your bag</h2><button class="close" aria-label="Close bag"><i class="plus"></i></button></div>
+      <div class="bag-content"></div>
+      <div class="checkout"></div>
+    </div>
+  </dialog>
+  <div class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
