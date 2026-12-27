@@ -247,7 +247,7 @@ function navigate(hash){
   if(location.hash!==hash)history.pushState(null,'',hash);
   go(hash);
 }
-$('a[href^="#"]').forEach(a=>a.onclick=e=>{
+document.querySelectorAll('a[href^="#"]').forEach(a=>a.onclick=e=>{
   if(e.ctrlKey||e.metaKey||e.shiftKey)return;
   e.preventDefault();navigate(a.getAttribute('href'));
 });
