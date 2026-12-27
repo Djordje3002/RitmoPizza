@@ -15,7 +15,7 @@ const clamp = n => Math.max(0,Math.min(n,1));
 const lerp = (a,b,p) => a+(b-a)*p;
 const smooth = (a,b,n) => {const t=clamp((n-a)/(b-a));return t*t*(3-2*t)};
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-const portrait = matchMedia('(max-aspect-ratio:3/4), (max-width:740px) and (orientation:portrait)');
+const portrait = matchMedia('(max-aspect-ratio:3/4), (max-width:740px) and (orientation:portrait), (max-width:740px) and (min-height:631px)');
 const stage = $('#stage'), voyage = $('#voyage'), food = $('#food'), hero = $('.hero'), poster = $('.poster');
 const header = $('header'), navToggle = $('.mobilebtn'), price = $('.price-stamp'), layer = $('.floaters');
 const box = $('#pack'), lid = $('#lid'), fold = $('.fold'), cut = $('.cut'), boxed = $('.boxed');
@@ -238,14 +238,18 @@ navToggle.onclick=()=>{
 header.addEventListener('focusin',()=>header.classList.remove('hidden'));
 function go(hash){
   closeNav();
-  const y=hash==='#box'?duration:hash==='#top'?0:$(hash).getBoundingClientRect().top+window.scrollY-68;
+  const dest=document.getElementById(hash.slice(1));
+  if(!dest)return;
+  const y=hash==='#box'?duration:hash==='#top'?0:dest.getBoundingClientRect().top+window.scrollY-74;
   window.scrollTo({top:y,behavior:reduced.matches?'instant':'smooth'});
 }
-$$('a[href^="#"]').forEach(a=>a.onclick=e=>{
-  if(e.ctrlKey||e.metaKey||e.shiftKey)return;
-  e.preventDefault();const hash=a.getAttribute('href');
+function navigate(hash){
   if(location.hash!==hash)history.pushState(null,'',hash);
   go(hash);
+}
+$('a[href^="#"]').forEach(a=>a.onclick=e=>{
+  if(e.ctrlKey||e.metaKey||e.shiftKey)return;
+  e.preventDefault();navigate(a.getAttribute('href'));
 });
 window.addEventListener('popstate',()=>go(location.hash||'#top'));
 function notice(message){
@@ -255,7 +259,7 @@ function notice(message){
 function saveBag(){
   const quantity=Object.values(cart).reduce((a,b)=>a+b,0);
   $('[data-count]').textContent=quantity;
-  $('.bagbtn').setAttribute('aria-label','Open bag, '+quantity+' pizzas');
+  $('.bagbtn').setAttribute('aria-label','Open bag, '+quantity+(quantity===1?' pizza':' pizzas'));
   try{localStorage.setItem('ritmo-orders-v1',JSON.stringify(cart))}catch{}
 }
 function add(p){
@@ -270,7 +274,7 @@ function renderMenu(){
     <button class="name" data-view="${i}" aria-label="Preview ${p.name}">${p.name}</button><p>${p.ingredients}</p>
     <span class="cost">€${p.price}</span><button class="row-add" data-i="${i}" aria-label="Add ${p.name} to bag"><i class="plus"></i></button></article>`).join('');
   $$('.row-add').forEach(b=>b.onclick=()=>add(pizzas[+b.dataset.i]));
-  $$('.name').forEach(b=>b.onclick=()=>{change(+b.dataset.view);go('#top')});
+  $$('.name').forEach(b=>b.onclick=()=>{change(+b.dataset.view);navigate('#top')});
 }
 function renderBag(){
   const lines=pizzas.filter(p=>cart[p.id]);
@@ -280,7 +284,7 @@ function renderBag(){
   if(dialogMode==='complete'||!lines.length){
     const placed=dialogMode==='complete';
     content.innerHTML=`<div class="empty"><img src="assets/mascot.webp" alt=""><h3>${placed?'Demo complete!':'No slices yet'}</h3><p>${placed?'Your sample order is complete. No payment was taken and no order was sent to a kitchen.':'Pick a pizza from the menu to start your bag.'}</p><button class="cta">View menu <i class="arrow"></i></button></div>`;
-    $('.empty button').onclick=()=>{bag.close();go('#menu')};return;
+    $('.empty button').onclick=()=>{bag.close();navigate('#menu')};return;
   }
   content.innerHTML=lines.map(p=>`<div class="line">
     <img src="${photo(p)}" alt=""><div><h3>${p.name}</h3>
