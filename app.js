@@ -26,10 +26,27 @@ let current=0, switching=false, activePie=$('.pie'), wedges=[], dialogMode='cart
 let timer, raf=0, progress=0, target=0, lastScroll=0, lastTime=0, duration=1;
 let mx=0,my=0,aimX=0,aimY=0;
 let layout={};
+// Only known catalogue IDs and quantities are saved. Prices come from this catalogue.
+const drinks=[
+  {id:'arancia',name:'Arancia',fruit:'Blood orange',art:'orange',sky:'#a9dcf6',ink:'#123778',price:4},
+  {id:'limone',name:'Limone',fruit:'Sicilian lemon',art:'lemon',sky:'#b8eac8',ink:'#0b503b',price:4},
+  {id:'amarena',name:'Amarena',fruit:'Sour cherry',art:'cherry',sky:'#ffc0cf',ink:'#811631',price:4}
+];
+const halfPies=pizzas.flatMap((left,i)=>pizzas.slice(i+1).map(right=>({
+  id:left.id+'-'+right.id, name:left.name+' + '+right.name,
+  price:(left.price+right.price)/2, halves:[left,right]
+})));
+const catalogue=[...pizzas,...halfPies,...drinks];
+const euros=n=>'€'+(Number.isInteger(n)?n:n.toFixed(2));
+function thumbnail(item){
+  if(item.art)return '<div class="thumb"><span class="soda-art '+item.art+'"></span></div>';
+  if(item.halves)return '<div class="thumb">'+item.halves.map(p=>'<img src="'+photo(p)+'" alt="">').join('')+'</div>';
+  return '<img src="'+photo(item)+'" alt="">';
+}
 let cart = {};
 try {
   const old=JSON.parse(localStorage.getItem('ritmo-orders-v1') || '{}');
-  for(const item of pizzas) if(Number.isInteger(old[item.id]) && old[item.id]>0) cart[item.id]=Math.min(old[item.id],99);
+  for(const item of catalogue) if(Number.isInteger(old[item.id]) && old[item.id]>0) cart[item.id]=Math.min(old[item.id],99);
 } catch {}
 const motion=(node,frames,ms,delay=0,curve=ease)=>{
   if(!reduced.matches) return node.animate(frames,{duration:ms,delay,easing:curve,fill:'backwards'});
@@ -139,7 +156,7 @@ function release(e){
 food.addEventListener('pointerup',release);food.addEventListener('pointercancel',release);
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape')closeNav();
-  if(bag.open||window.scrollY>40||e.altKey||e.metaKey||e.ctrlKey)return;
+  if(bag.open||header.classList.contains('open')||window.scrollY>40||e.altKey||e.metaKey||e.ctrlKey)return;
   if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();step(e.key==='ArrowRight'?1:-1)}
 });
 const interpolateColor=(a,b,f)=>{
@@ -204,7 +221,6 @@ function tick(ts){
   if(progress!==target||Math.abs(mx-aimX)>.003||Math.abs(my-aimY)>.003)animate();
 }
 function animate(){if(!raf)raf=requestAnimationFrame(tick)}
-const kitchen=$('#kitchen');
 function onScroll(){
   const y=Math.max(0,window.scrollY);
   target=clamp(y/Math.max(1,duration));
@@ -212,11 +228,6 @@ function onScroll(){
   if(!header.classList.contains('open') && Math.abs(y-lastScroll)>3){
     header.classList.toggle('hidden',y>75&&y>lastScroll&&!header.contains(document.activeElement));
     lastScroll=y;
-  }
-  const k=kitchen.getBoundingClientRect();
-  if(k.top<layout.h&&k.bottom>0&&!reduced.matches){
-    const shift=(layout.h-k.top)/(layout.h+k.height)-.5;
-    $('.photo img').style.transform='translateY('+(shift*15)+'%) scale('+(1.03+shift*.06)+')';
   }
   if(y<=duration+layout.h||progress!==target)animate();
 }
@@ -240,7 +251,7 @@ function go(hash){
   closeNav();
   const dest=document.getElementById(hash.slice(1));
   if(!dest)return;
-  const y=hash==='#box'?duration:hash==='#top'?0:dest.getBoundingClientRect().top+window.scrollY-74;
+  const y=hash==='#box'?duration:hash==='#top'?0:dest.getBoundingClientRect().top+window.scrollY-(hash==='#menu'?74:0);
   window.scrollTo({top:y,behavior:reduced.matches?'instant':'smooth'});
 }
 function navigate(hash){
@@ -259,7 +270,7 @@ function notice(message){
 function saveBag(){
   const quantity=Object.values(cart).reduce((a,b)=>a+b,0);
   $('[data-count]').textContent=quantity;
-  $('.bagbtn').setAttribute('aria-label','Open bag, '+quantity+(quantity===1?' pizza':' pizzas'));
+  $('.bagbtn').setAttribute('aria-label','Open bag, '+quantity+(quantity===1?' item':' items'));
   try{localStorage.setItem('ritmo-orders-v1',JSON.stringify(cart))}catch{}
 }
 function add(p){
@@ -277,20 +288,20 @@ function renderMenu(){
   $$('.name').forEach(b=>b.onclick=()=>{change(+b.dataset.view);navigate('#top')});
 }
 function renderBag(){
-  const lines=pizzas.filter(p=>cart[p.id]);
+  const lines=catalogue.filter(p=>cart[p.id]);
   const sum=lines.reduce((total,p)=>total+cart[p.id]*p.price,0);
   const content=$('.bag-content'),checkout=$('.checkout');
   checkout.replaceChildren();
   if(dialogMode==='complete'||!lines.length){
     const placed=dialogMode==='complete';
-    content.innerHTML=`<div class="empty"><img src="assets/mascot.webp" alt=""><h3>${placed?'Demo complete!':'No slices yet'}</h3><p>${placed?'Your sample order is complete. No payment was taken and no order was sent to a kitchen.':'Pick a pizza from the menu to start your bag.'}</p><button class="cta">View menu <i class="arrow"></i></button></div>`;
+    content.innerHTML=`<div class="empty"><img src="assets/mascot.webp" alt=""><h3>${placed?'Demo complete!':'No slices yet'}</h3><p>${placed?'Your sample order is complete. No payment was taken and no order was sent to a kitchen.':'Pick a pizza or soda to start your bag.'}</p><button class="cta">View menu <i class="arrow"></i></button></div>`;
     $('.empty button').onclick=()=>{bag.close();navigate('#menu')};return;
   }
   content.innerHTML=lines.map(p=>`<div class="line">
-    <img src="${photo(p)}" alt=""><div><h3>${p.name}</h3>
+    ${thumbnail(p)}<div><h3>${p.name}</h3>
     <span class="quant"><button data-minus="${p.id}" aria-label="Remove one ${p.name}">−</button>${cart[p.id]}<button data-plus="${p.id}" aria-label="Add another ${p.name}" ${cart[p.id]===99?'disabled':''}>+</button></span>
-    </div><strong>€${cart[p.id]*p.price}</strong></div>`).join('');
-  checkout.innerHTML=`<div class="total" aria-live="polite">Total <span>€${sum}</span></div><p>This is a demo. No payment or real order will be placed.</p><button class="cta">Finish demo order <i class="arrow"></i></button>`;
+    </div><strong>${euros(cart[p.id]*p.price)}</strong></div>`).join('');
+  checkout.innerHTML=`<div class="total" aria-live="polite">Total <span>${euros(sum)}</span></div><p>This is a demo. No payment or real order will be placed.</p><button class="cta">Finish demo order <i class="arrow"></i></button>`;
   $$('.quant button').forEach(b=>b.onclick=()=>{
     const id=b.dataset.minus||b.dataset.plus;
     cart[id]+=b.dataset.minus?-1:1;if(!cart[id])delete cart[id];
@@ -316,5 +327,5 @@ const observer=new IntersectionObserver(es=>es.forEach(entry=>{
   motion(el,[{opacity:0,transform:'translateY(45px)'},{opacity:1,transform:'none'}],820);
   observer.unobserve(el);
 }),{threshold:.09});
-$$('.menu-title,.item,.story h2,.story-text').forEach(el=>observer.observe(el));
+$$('.menu-title,.item').forEach(el=>observer.observe(el));
 

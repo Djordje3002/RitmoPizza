@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#ce3320">
-  <meta name="description" content="Explore four wood-fired pies from Ritmo Pizza Club. Pick your favourite and follow eight slices from the counter into the box.">
+  <meta name="description" content="Choose a wood-fired pizza, pair your favourite halves and grab a cold soda. Follow the dough from the first stretch to the wood oven at Ritmo Pizza Club.">
   <meta property="og:title" content="Ritmo Pizza Club">
   <meta property="og:description" content="Four house pizzas. Eight slices. One very good box.">
   <meta property="og:image" content="https://djordje3002.github.io/RitmoPizza/assets/diavola.webp">
@@ -13,14 +13,16 @@
   <link rel="preload" href="assets/Anton-Regular.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="preload" href="assets/Damion-Regular.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="preload" href="assets/diavola.webp" as="image">
-  <link rel="stylesheet" href="style.css?v=2">
-  <script src="app.js?v=3" defer></script>
+  <link rel="stylesheet" href="style.css?v=4">
+  <script src="app.js?v=4" defer></script>
+  <link rel="stylesheet" href="club.css?v=4">
+  <script src="club.js?v=4" defer></script>
 </head>
 <body>
   <a href="#menu" class="skip">Skip to menu</a>
   <header id="header">
     <a class="logo" href="#top" aria-label="Ritmo Pizza Club home"><span>Ritmo</span><b>Pizza<br>Club</b></a>
-    <nav aria-label="Main"><a href="#menu">Menu</a><a href="#box">The box</a><a href="#kitchen">Our kitchen</a></nav>
+    <nav aria-label="Main"><a href="#menu">Menu</a><a href="#box">The box</a><a href="#duo">Half &amp; half</a><a href="#sodas">Sodas</a><a href="#kitchen">Our kitchen</a></nav>
     <button class="bagbtn" aria-haspopup="dialog"><i class="bag-icon"></i> Bag <span data-count>0</span></button>
     <button class="mobilebtn" aria-expanded="false" aria-label="Open navigation"><i></i><i></i></button>
   </header>
@@ -79,14 +81,82 @@
       <p>Every pizza is 12 inches, hand-stretched and baked to order.</p></div>
       <div class="items"></div>
     </section>
-    <section id="kitchen">
-      <div class="photo"><img src="assets/oven.webp" alt="A freshly blistered pizza beside an open wood fire" loading="lazy"></div>
-      <div class="story">
-        <div class="script">Our kitchen</div>
-        <h2>Slow dough.<br>Fast fire.</h2>
-        <div class="story-text"><p>Our dough spends two days rising. We stretch it by hand, keeping the air in the rim, then slide it onto hot stone. Ninety seconds later, the crust has its spots.</p>
-        <a href="#top" class="cta">Choose a pizza <i class="arrow"></i></a></div>
+    <section id="duo" class="duo paper-grain" aria-labelledby="duo-title">
+      <div class="split-back" aria-hidden="true"><i></i><i></i></div>
+      <h2 id="duo-title"><span>Half</span> <em>&amp;</em> <span>Half</span></h2>
+      <div class="duo-board">
+        <div class="choice">
+          <span class="script">Left half</span>
+          <strong aria-live="polite">Diavola</strong>
+          <div class="controls">
+            <button aria-label="Previous left half"><i class="arrow"></i></button>
+            <button aria-label="Next left half"><i class="arrow"></i></button>
+          </div>
+        </div>
+        <div class="twin" role="group" aria-label="Tap a half to change its flavour">
+          <button class="slice-side"><img src="assets/diavola.webp" loading="lazy" alt=""></button>
+          <button class="slice-side"><img src="assets/verde.webp" loading="lazy" alt=""></button>
+        </div>
+        <div class="choice">
+          <span class="script">Right half</span>
+          <strong aria-live="polite">Verde</strong>
+          <div class="controls">
+            <button aria-label="Previous right half"><i class="arrow"></i></button>
+            <button aria-label="Next right half"><i class="arrow"></i></button>
+          </div>
+        </div>
       </div>
+      <div class="combine"><p>Two flavours on one 12-inch pizza.</p>
+        <button class="cta" id="combine">Add both halves · <span></span><i class="plus"></i></button>
+      </div>
+    </section>
+    <section id="sodas" class="sodas paper-grain" aria-labelledby="soda-title">
+      <div class="fizz" aria-hidden="true"></div>
+      <div class="soda-poster">
+        <span class="script">Best served cold</span>
+        <h2 id="soda-title">Club sodas</h2>
+      </div>
+      <div class="cooler" role="group" aria-label="Select a soda">
+        <button class="drink" data-slot="0" aria-pressed="true" aria-label="Arancia, orange soda"><span class="soda-art orange"></span></button>
+        <button class="drink" data-slot="1" aria-pressed="false" aria-label="Limone, lemon soda"><span class="soda-art lemon"></span></button>
+        <button class="drink" data-slot="-1" aria-pressed="false" aria-label="Amarena, sour cherry soda"><span class="soda-art cherry"></span></button>
+      </div>
+      <div class="soda-bar">
+        <div class="soda-name" aria-live="polite"><strong>Arancia</strong><p>Blood orange · 330 ml</p></div>
+        <div class="controls"><button aria-label="Previous soda"><i class="arrow"></i></button>
+          <button aria-label="Next soda"><i class="arrow"></i></button></div>
+        <button id="add-drink" class="cta">Add to bag · €4 <i class="plus"></i></button>
+      </div>
+    </section>
+    <section id="kitchen" aria-label="Our kitchen">
+      <div class="counter">
+        <article class="process">
+          <img src="assets/dough.webp" width="1672" height="941" alt="A pizzaiolo stretching a round of dough in a cloud of flour" loading="lazy">
+          <div class="process-copy"><div class="script">48 hours</div><h2>Slow <br>dough.</h2>
+            <p>We give the dough two days to rise. Then we stretch it by hand, leaving the air in the rim.</p></div>
+        </article>
+        <article class="process">
+          <img src="assets/sauce.webp" width="1672" height="941" alt="Tomato sauce spiralling out from a ladle" loading="lazy">
+          <div class="process-copy"><div class="script">One ladle</div><h2>Tomato <br>swirl.</h2>
+            <p>Crushed San Marzano tomatoes and a pinch of salt. One swirl from the centre, just shy of the crust.</p></div>
+        </article>
+        <article class="process">
+          <img src="assets/oven.webp" alt="A freshly blistered pizza beside an open wood fire" loading="lazy">
+          <div class="process-copy"><div class="script">90 seconds</div><h2>Fast <br>fire.</h2>
+            <p>Hot stone crisps the base. A turn by the flame paints the crust with little black spots.</p></div>
+        </article>
+        <div class="process-nav" role="group" aria-label="Kitchen stages">
+          <button><span>01</span> Dough</button><button><span>02</span> Sauce</button><button><span>03</span> Fire</button>
+        </div>
+      </div>
+    </section>
+    <section class="outro paper-grain" aria-labelledby="outro-title">
+      <div class="checks" aria-hidden="true"></div>
+      <div class="farewell">
+        <h2 id="outro-title"><span>One more</span><span>slice?</span></h2>
+        <div class="seal" aria-hidden="true"><img src="assets/mascot.webp" loading="lazy" alt=""></div>
+      </div>
+      <a href="#menu" class="cta">Back to the menu <i class="arrow"></i></a>
     </section>
     <footer>
       <div class="foot"><a class="logo" href="#top" aria-label="Ritmo Pizza Club home"><span>Ritmo</span><b>Pizza<br>Club</b></a>
